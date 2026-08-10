@@ -6,7 +6,7 @@
 /*   By: erpascua <erpascua@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/26 16:30:52 by fmotte            #+#    #+#             */
-/*   Updated: 2026/08/10 03:54:24 by erpascua         ###   ########.fr       */
+/*   Updated: 2026/08/11 01:58:28 by erpascua         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -121,16 +121,45 @@ std::string ErrorResponse::getRightPageError()
     }
 }
 
+std::string ErrorResponse::servingRoot()
+{
+    RequestContext *context = getHttpResponse()->getARequest()->getRequestContext();
+
+    Location *location = context->getLocation();
+    if (location != NULL && location->getRoot() != "")
+        return location->getRoot();
+
+    Server *server = context->getServer();
+    if (server != NULL)
+        return server->getRoot();
+
+    return "";
+}
+
+bool ErrorResponse::loadErrorPageFile(const std::string &configured, std::string &content)
+{
+    if (parseConfigFile(configured.c_str(), content) == 0)
+        return true;
+
+    if (!configured.empty() && configured[0] == '/')
+    {
+        std::string root = servingRoot();
+        if (!root.empty() && parseConfigFile(joinPath(root, configured).c_str(), content) == 0)
+            return true;
+    }
+    return false;
+}
+
 std::string ErrorResponse::makeErrorPage()
 {
     std::string pathPageError = getRightPageError();
-    if (pathPageError != "")
-    {
-        std::string content_file;
-        if (parseConfigFile(pathPageError.c_str(), content_file) == 0)
-            return content_file;
-        updateCodeError(500);
-    }
+
+    std::string content_file;
+    if (pathPageError != "" && loadErrorPageFile(pathPageError, content_file))
+        return content_file;
+
+    // a missing custom page degrades to the generated page of the SAME status,
+    // never to a misleading 500
     return builtErrorPage();
 }
 
