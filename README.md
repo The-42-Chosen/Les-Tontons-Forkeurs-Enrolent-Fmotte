@@ -204,13 +204,13 @@ Compilation flags: `-Wall -Wextra -Werror -std=c++98`.
 The server takes **exactly one argument**: the path to a configuration file.
 
 ```bash
-./webserv doc/config_file
+./webserv default.conf
 ```
 
 Shortcut:
 
 ```bash
-make serv     # rebuilds and runs ./webserv doc/config_file
+make serv     # rebuilds and runs ./webserv default.conf
 ```
 
 Then open <http://localhost:8080> in a browser, or test from the terminal:
@@ -250,20 +250,20 @@ server {
     listen 0.0.0.0:8080;
     server_name localhost mysite.com;
 
-    root ./webPageFile/localhost;
+    root ./www/localhost;
     index index.html;
     client_max_body_size 4;
 
-    error_page 404 ./webPageFile/errors/404.html;
+    error_page 404 ./www/errors/404.html;
 
     location /images {
-        root ./webPageFile;
+        root ./www;
         autoindex on;
     }
 
     location /upload {
         allowed_methods GET POST DELETE;
-        upload_store ./webPageFile/localhost/upload;
+        upload_store ./www/localhost/upload;
         client_max_body_size 5000000;
     }
 
@@ -273,7 +273,7 @@ server {
 }
 ```
 
-A complete, commented example is available in [`doc/config_file`](doc/config_file).
+A complete, commented example is available in [`default.conf`](default.conf).
 
 ## Technical choices
 

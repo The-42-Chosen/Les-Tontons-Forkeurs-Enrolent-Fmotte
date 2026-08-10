@@ -6,7 +6,7 @@
 #    By: erpascua <erpascua@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/01/11 16:36:16 by fmotte            #+#    #+#              #
-#    Updated: 2026/07/23 16:32:38 by erpascua         ###   ########.fr        #
+#    Updated: 2026/08/11 01:56:12 by erpascua         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -162,7 +162,7 @@ NAME = webserv
 # =======================================
 #              RULES
 # =======================================
-.PHONY: all clean fclean re git-setup
+.PHONY: all clean fclean re serv nc
 
 all : $(NAME)
 
@@ -197,28 +197,11 @@ fclean : clean
 
 re : fclean all
 
-git-setup:
-	@sh doc/scripts/setup-git-ignore-42-header.sh
-	@sh doc/scripts/setup-git-hooks.sh
-
 serv: re
-	./$(NAME) doc/config_file
+	./$(NAME) default.conf
 
 nc:
 	nc -C 0.0.0.0 8080
 
-test: all
-	/usr/bin/python3 _bsugerTests/tests/unittest_python/run_tests_python.py
-	/usr/bin/rm -rf _bsugerTests/www/upload/test_cgi_post.txt
-	/usr/bin/rm -rf _bsugerTests/www/upload/invalid_chunk.txt
-	/usr/bin/rm -rf _bsugerTests/www/upload/invalid_chunk_received.txt
-	#/usr/bin/rm -rf valgrind.log
-
-stress: all
-	/usr/bin/bash _bsugerTests/tests/siege/stress.sh
-
-c:
-	curl localhost:8080 -H @doc/request
-	
 # Automatic inclusion of .d files if they exist
 -include $(DEP_FILES)
