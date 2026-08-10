@@ -38,6 +38,8 @@ class ErrorResponse : public AResponse
     std::string builtErrorPage();
     std::string errorPageStyle();
     std::string getRightPageError();
+    std::string servingRoot();
+    bool loadErrorPageFile(const std::string &configured, std::string &content);
 
     void applyResponse();
 };
