@@ -56,7 +56,7 @@ class HandlePath
 
     std::string createPath(Location *location);
     std::string createPathWithLocation(Location *location);
-    std::string createPathPost(Location *location, const std::string &base);
+    std::string createPathPost(Location *location);
     std::string createPathWithServer();
     std::string createPathCgi(Location *location);
 

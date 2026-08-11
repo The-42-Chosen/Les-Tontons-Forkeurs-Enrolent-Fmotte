@@ -6,7 +6,7 @@
 /*   By: erpascua <erpascua@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/12 19:46:04 by fmotte            #+#    #+#             */
-/*   Updated: 2026/08/10 04:01:09 by erpascua         ###   ########.fr       */
+/*   Updated: 2026/08/11 19:17:58 by erpascua         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -200,16 +200,10 @@ std::string PostMethod::applyMethod(Location *location)
     if (filename.empty())
         filename = "PostContent";
 
-    std::string path = joinPath(directory, filename);
-    std::cout << "Path to write: " << path << "\n";
+    // createPath() already refused the POST (405) when no upload_store applies,
+    // so reaching this point guarantees "directory" is a configured upload store.
+    writeUploadedFile(joinPath(directory, filename), content);
 
-    writeUploadedFile(path, content);
-
-    if (location != NULL && location->getUploadStore() != "")
-    {
-        getHttpRequest()->getRequestContext()->getARequest()->getResponseContext()->setStatusCode(201);
-        return "Uploaded " + filename + "\n";
-    }
-
-    return "";
+    getHttpRequest()->getRequestContext()->getARequest()->getResponseContext()->setStatusCode(201);
+    return "Uploaded " + filename + "\n";
 }

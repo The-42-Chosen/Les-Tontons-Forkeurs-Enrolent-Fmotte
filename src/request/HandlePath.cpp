@@ -6,7 +6,7 @@
 /*   By: erpascua <erpascua@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/07/06 05:37:38 by fmotte            #+#    #+#             */
-/*   Updated: 2026/08/10 04:36:59 by erpascua         ###   ########.fr       */
+/*   Updated: 2026/08/11 19:15:04 by erpascua         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -136,15 +136,12 @@ bool HandlePath::isRequestForLocationRoot(const std::string &locationName)
     return uri == loc;
 }
 
-std::string HandlePath::createPathPost(Location *location, const std::string &base)
+std::string HandlePath::createPathPost(Location *location)
 {
     std::string uploadStore = location->getUploadStore();
 
-    if (isRequestForLocationRoot(location->getName()))
-        return (uploadStore != "") ? uploadStore : base;
-
     if (uploadStore == "")
-        throw std::runtime_error("404");
+        throw std::runtime_error("405");
 
     return uploadStore;
 }
@@ -155,7 +152,7 @@ std::string HandlePath::createPathWithLocation(Location *location)
     HttpMethod method = getHttpRequest()->getHeader()->getMethod();
 
     if (method == POST)
-        return createPathPost(location, base);
+        return createPathPost(location);
 
     // The URI points straight at an existing file
     if (isFinishByFile(base))
@@ -212,11 +209,7 @@ std::string HandlePath::createPathWithServer()
     bool noLocation = (getHttpRequest()->getRequestContext()->getLocation() == NULL);
 
     if (method == POST)
-    {
-        if (noLocation && !isRequestForLocationRoot("/"))
-            throw std::runtime_error("404");
-        return pathRoot;
-    }
+        throw std::runtime_error("405");
 
     pathFile = joinPath(pathRoot, requestUriPath());
     if (isFinishByFile(pathFile))
