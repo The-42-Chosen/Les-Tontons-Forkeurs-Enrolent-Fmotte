@@ -221,6 +221,7 @@ curl -X POST --data-binary @file.txt http://localhost:8080/upload/file.txt
 curl -X DELETE http://localhost:8080/upload/file.txt
 curl -I http://localhost:8080/            # HEAD
 printf 'GET / HTTP/1.1\r\nHost: localhost\r\n\r\n' | nc -C 127.0.0.1 8080
+siege -b -c 50 -t 30S http://localhost:8080/
 ```
 
 Stop the server with `Ctrl+C` (`SIGINT`) — it closes every open fd before exiting.
